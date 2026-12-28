@@ -824,19 +824,23 @@ public:
     }
     
     virtual void decrement() {
-        status -= not_protected();
-        if (!status) {
-            liste.decrement();
-            delete this;
+        if (!liste.marking) {
+            status -= not_protected();
+            if (!status) {
+                liste.decrement();
+                delete this;
+            }
         }
     }
     
     
     virtual void decrementstatus(uint16_t nb) {
-        status -= nb * not_protected();
-        if (!status) {
-            liste.decrement();
-            delete this;
+        if (!liste.marking) {
+            status -= nb * not_protected();
+            if (!status) {
+                liste.decrement();
+                delete this;
+            }
         }
     }
     
@@ -877,14 +881,14 @@ public:
     void combine(LispE* lisp, Element* result, Element* l1, Element* l2, List* action, char& char_tensor);
     
     virtual void release() {
-        if (!status) {
+        if (!status && !liste.marking) {
             liste.decrement();
             delete this;
         }
     }
     
     virtual void rawrelease() {
-        if (!status) {
+        if (!status && !liste.marking) {
             liste.clear();
             liste.decrement();
             delete this;
