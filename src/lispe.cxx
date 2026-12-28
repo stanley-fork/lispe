@@ -33,7 +33,7 @@ void decrement_total() {
     total_objects--;
 }
 
-static std::string version = "1.2026.12.21.14.7";
+static std::string version = "1.2026.12.28.11.38";
 string LispVersion() {
     return version;
 }
@@ -3985,6 +3985,7 @@ Element* LispE::size() {
 Element* List::evall_memory(LispE* lisp) {
     return lisp->size();
 }
+
 
 
 

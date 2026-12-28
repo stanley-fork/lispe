@@ -365,25 +365,29 @@ List_thread_eval::List_thread_eval(LispE* lisp, List* b, int16_t nb) : body(b) {
 //Pools methods
 //--------------------------------------------------------------------------------
 void Listpool::decrement() {
-    status -= not_protected();
-    if (!status) {
-        liste.decrement();
-        liste.clear();
-        lisp->list_pool.push_max(lisp->larger_max_size, this);
+    if (!liste.marking) {
+        status -= not_protected();
+        if (!status) {
+            liste.decrement();
+            liste.clear();
+            lisp->list_pool.push_max(lisp->larger_max_size, this);
+        }
     }
 }
 
 void Listpool::decrementstatus(uint16_t nb) {
-    status -= nb * not_protected();
-    if (!status) {
-        liste.decrement();
-        liste.clear();
-        lisp->list_pool.push_max(lisp->larger_max_size, this);
+    if (!liste.marking) {
+        status -= nb * not_protected();
+        if (!status) {
+            liste.decrement();
+            liste.clear();
+            lisp->list_pool.push_max(lisp->larger_max_size, this);
+        }
     }
 }
 
 void Listpool::release() {
-    if (!status) {
+    if (!status && !liste.marking) {
         liste.decrement();
         liste.clear();
         lisp->list_pool.push_max(lisp->larger_max_size, this);
@@ -391,7 +395,7 @@ void Listpool::release() {
 }
 
 void Listpool::release(Element* e) {
-    if (!status) {
+    if (!status && !liste.marking) {
         liste.decrement(e);
         liste.clear();
         lisp->list_pool.push_max(lisp->larger_max_size, this);
@@ -399,7 +403,7 @@ void Listpool::release(Element* e) {
 }
 
 void Listpool::rawrelease() {
-    if (!status) {
+    if (!status&& !liste.marking) {
         liste.clear();
         liste.decrement();
         lisp->list_pool.push_max(lisp->larger_max_size, this);
